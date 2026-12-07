@@ -1,15 +1,18 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class InventorySlot : MonoBehaviour
+public class InventorySlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     public Image icon; // Thành phần Image trên UI để hiển thị Icon của vật phẩm
 
     ItemData item; // Dữ liệu của Item đang nằm trong ô này
+    private ItemTooltipUI tooltipUI;
 
     // Hàm này được gọi từ InventoryUI khi đưa item vào ô
     public void AddItem(ItemData newItem)
     {
+        HideTooltip();
         item = newItem;
         
         icon.sprite = item.icon;
@@ -19,6 +22,7 @@ public class InventorySlot : MonoBehaviour
     // Xóa item khỏi ô (khi dùng xong hoặc vứt đi)
     public void ClearSlot()
     {
+        HideTooltip();
         item = null;
         
         icon.sprite = null;
@@ -42,6 +46,35 @@ public class InventorySlot : MonoBehaviour
                     Inventory.instance.Remove(item);
                 }
             }
+        }
+    }
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        if (item == null) return;
+
+        tooltipUI = ItemTooltipUI.GetOrCreate(transform);
+        if (tooltipUI != null)
+        {
+            tooltipUI.Show(item, this, transform as RectTransform);
+        }
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        HideTooltip();
+    }
+
+    private void OnDisable()
+    {
+        HideTooltip();
+    }
+
+    private void HideTooltip()
+    {
+        if (tooltipUI != null)
+        {
+            tooltipUI.Hide(this);
         }
     }
 }

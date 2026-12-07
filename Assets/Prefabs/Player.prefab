@@ -160,6 +160,9 @@ MonoBehaviour:
   attackLayer:
     serializedVersion: 2
     m_Bits: 512
+  swordSlashClip: {fileID: 8300000, guid: 3c43fec66a58f38409dc73d164403f58, type: 3}
+  swordSlashVolume: 1
+  swordAudioSource: {fileID: 0}
   dashSpeed: 15
   dashDuration: 0.2
   dashCooldown: 1

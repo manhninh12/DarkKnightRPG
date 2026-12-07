@@ -7,6 +7,11 @@ public class StrengthPotionData : ConsumableItemData
     public int extraDamage = 1; // Sát thương cộng thêm
     public float duration = 5f; // Thời gian tác dụng (giây)
 
+    public override string GetStatText()
+    {
+        return $"+{extraDamage} Damage";
+    }
+
     public override void Use(PlayerController player)
     {
         base.Use(player); // Vẫn gọi base để có thể hồi máu nếu healAmount > 0

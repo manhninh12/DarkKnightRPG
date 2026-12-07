@@ -1,8 +1,9 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using TMPro;
 
-public class ShopSlot : MonoBehaviour
+public class ShopSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     public Image icon;
     public TextMeshProUGUI priceText; // Bắt buộc phải là TextMeshPro như thiết kế
@@ -10,10 +11,12 @@ public class ShopSlot : MonoBehaviour
     
     private ItemData item;
     private bool isPlayerInventory; // true: nằm ở cột trái (để Bán), false: cột phải (để Mua)
+    private ItemTooltipUI tooltipUI;
 
     // Hàm gọi khi vẽ UI
     public void Setup(ItemData newItem, int quantity, bool isPlayerSlot)
     {
+        HideTooltip();
         item = newItem;
         isPlayerInventory = isPlayerSlot;
         
@@ -49,6 +52,7 @@ public class ShopSlot : MonoBehaviour
 
     public void ClearSlot()
     {
+        HideTooltip();
         item = null;
         if (icon != null)
         {
@@ -57,6 +61,35 @@ public class ShopSlot : MonoBehaviour
         }
         if (priceText != null) priceText.text = "";
         if (quantityText != null) quantityText.gameObject.SetActive(false);
+    }
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        if (item == null) return;
+
+        tooltipUI = ItemTooltipUI.GetOrCreate(transform);
+        if (tooltipUI != null)
+        {
+            tooltipUI.Show(item, this, transform as RectTransform);
+        }
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        HideTooltip();
+    }
+
+    private void OnDisable()
+    {
+        HideTooltip();
+    }
+
+    private void HideTooltip()
+    {
+        if (tooltipUI != null)
+        {
+            tooltipUI.Hide(this);
+        }
     }
 
     // Gắn hàm này vào sự kiện OnClick của Button trên Prefab

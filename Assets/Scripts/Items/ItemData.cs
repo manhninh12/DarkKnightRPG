@@ -22,4 +22,9 @@ public class ItemData : ScriptableObject
     
     // Tự động tính giá bán lại bằng 75% giá mua
     public int SellPrice => Mathf.RoundToInt(buyPrice * 0.75f);
+
+    public virtual string GetStatText()
+    {
+        return string.Empty;
+    }
 }

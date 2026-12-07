@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 public class Chest : MonoBehaviour
@@ -13,6 +14,8 @@ public class Chest : MonoBehaviour
     
     private bool playerInRange;
     private bool isOpened;
+    private TextMeshPro interactionPrompt;
+    private MeshRenderer interactionPromptRenderer;
 
     private void Awake() 
     {
@@ -20,8 +23,64 @@ public class Chest : MonoBehaviour
         isOpened = false;
         if (visualCue != null)
         {
+            visualCue.SetActive(true);
+            CreateInteractionPrompt();
+            FitInteractionPromptToCue();
             visualCue.SetActive(false);
         }
+    }
+
+    private void CreateInteractionPrompt()
+    {
+        GameObject promptObject = new GameObject("InteractionPrompt", typeof(TextMeshPro));
+        promptObject.transform.SetParent(visualCue.transform, false);
+        promptObject.transform.localPosition = new Vector3(0f, 0f, -0.01f);
+
+        interactionPrompt = promptObject.GetComponent<TextMeshPro>();
+        interactionPrompt.text = "E";
+        interactionPrompt.fontSize = 36f;
+        interactionPrompt.fontStyle = FontStyles.Bold;
+        interactionPrompt.alignment = TextAlignmentOptions.Center;
+        interactionPrompt.color = new Color32(255, 165, 0, 255);
+        interactionPrompt.outlineWidth = 0.15f;
+        interactionPrompt.outlineColor = Color.black;
+
+        SpriteRenderer cueRenderer = visualCue.GetComponent<SpriteRenderer>();
+        interactionPromptRenderer = promptObject.GetComponent<MeshRenderer>();
+        if (cueRenderer != null && interactionPromptRenderer != null)
+        {
+            interactionPromptRenderer.sortingLayerID = cueRenderer.sortingLayerID;
+            interactionPromptRenderer.sortingOrder = cueRenderer.sortingOrder + 1;
+        }
+    }
+
+    private void FitInteractionPromptToCue()
+    {
+        SpriteRenderer cueRenderer = visualCue.GetComponent<SpriteRenderer>();
+        if (cueRenderer == null || interactionPromptRenderer == null)
+        {
+            return;
+        }
+
+        interactionPrompt.ForceMeshUpdate();
+        Bounds cueBounds = cueRenderer.bounds;
+        Bounds textBounds = interactionPromptRenderer.bounds;
+        if (textBounds.size.x <= 0f || textBounds.size.y <= 0f)
+        {
+            return;
+        }
+
+        float fitScale = Mathf.Min(
+            cueBounds.size.x / textBounds.size.x,
+            cueBounds.size.y / textBounds.size.y) * 0.5f;
+        interactionPrompt.transform.localScale = Vector3.one * fitScale;
+        interactionPrompt.ForceMeshUpdate();
+
+        textBounds = interactionPromptRenderer.bounds;
+        Vector3 textPosition = interactionPrompt.transform.position;
+        textPosition.x += cueBounds.center.x - textBounds.center.x;
+        textPosition.y += cueBounds.max.y + 0.03f - textBounds.min.y;
+        interactionPrompt.transform.position = textPosition;
     }
 
     private void Update() 

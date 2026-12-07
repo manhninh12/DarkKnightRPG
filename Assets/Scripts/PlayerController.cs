@@ -39,6 +39,11 @@ public class PlayerController : MonoBehaviour
     public float attackRadius = 1f;
     public LayerMask attackLayer; 
 
+    [Header("Attack Audio")]
+    [SerializeField] private AudioClip swordSlashClip;
+    [SerializeField, Range(0f, 1f)] private float swordSlashVolume = 1f;
+    [SerializeField] private AudioSource swordAudioSource;
+
     [Header("Dash Settings")]
     [SerializeField] private float dashSpeed = 15f;
     [SerializeField] private float dashDuration = 0.2f;
@@ -50,6 +55,13 @@ public class PlayerController : MonoBehaviour
     {
         animator= GetComponent<Animator>();
         rb = GetComponent<Rigidbody2D>();
+        if (swordAudioSource == null)
+        {
+            swordAudioSource = gameObject.AddComponent<AudioSource>();
+        }
+
+        swordAudioSource.playOnAwake = false;
+        swordAudioSource.spatialBlend = 0f;
     }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -206,6 +218,11 @@ public class PlayerController : MonoBehaviour
 
     public void Attack()
     { 
+        if (swordSlashClip != null)
+        {
+            swordAudioSource.PlayOneShot(swordSlashClip, swordSlashVolume);
+        }
+
         Collider2D[] hitEnemies = Physics2D.OverlapCircleAll(attackPoint.position, attackRadius,attackLayer);
         foreach(Collider2D enemy in hitEnemies)
         {
